@@ -1,0 +1,94 @@
+{% extends 'portfolio/base.html' %}
+{% load avatar_tags %}
+
+{% block content %}
+<div class="page-shell page-shell-lg">
+    <section class="card card-linked profile-hero-card teacher-hero-card shadow-sm mb-4">
+        <div class="profile-cover teacher-cover"></div>
+        <div class="profile-hero-body">
+            <div class="profile-avatar-shell">
+                <div class="profile-avatar-fallback" style="background-color: {{ teacher_profile_user|profile_avatar_color }};">
+                    {{ teacher_profile_user.username|first|upper }}
+                </div>
+                {% if teacher_profile_user.profile.avatar and teacher_profile_user.profile.avatar.name %}
+                    <img src="{{ teacher_profile_user.profile.avatar.url }}" class="profile-avatar-image" alt="" onerror="this.remove();">
+                {% endif %}
+            </div>
+
+            <span class="profile-status-pill">Публичный профиль преподавателя</span>
+            <div class="profile-identity-block">
+                <h1 class="profile-name">
+                    {{ teacher_profile_user.first_name }} {{ teacher_profile_user.last_name }}
+                    {% if not teacher_profile_user.first_name %}@{{ teacher_profile_user.username }}{% endif %}
+                </h1>
+                <p class="profile-role">{{ teacher_profile_user.profile.job_title|default:"Преподаватель" }}</p>
+            </div>
+
+            <div class="profile-stats-grid">
+                <div class="stats-card"><strong>{{ stats.total }}</strong><span>Всего достижений</span></div>
+                <div class="stats-card"><strong>{{ stats.pdf_count }}</strong><span>PDF</span></div>
+                <div class="stats-card"><strong>{{ stats.image_count }}</strong><span>Изображения</span></div>
+            </div>
+
+            <div class="profile-about-panel">
+                <div class="section-title mb-2">О преподавателе</div>
+                <p class="profile-about-text">{{ teacher_profile_user.profile.bio|default:"Информация пока не добавлена." }}</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="section-title mb-1">Достижения преподавателя</h2>
+            <p class="section-subtitle mb-0">Сертификаты и профессиональные публикации в одном месте.</p>
+        </div>
+        <a href="{% url 'teachers' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Назад к списку</a>
+    </div>
+
+    {% if achievements %}
+        <div class="d-flex flex-column gap-4 mb-5">
+            {% for achievement in achievements %}
+                <article class="card card-achievement-linked card-linked p-3 w-100 shadow-sm">
+                    <div class="mb-3">
+                        <h3 class="fw-bold mb-1">
+                            <a href="{% url 'achievement_detail' achievement.id %}" class="achievement-title-link">{{ achievement.title }}</a>
+                        </h3>
+                        <p class="text-muted small mb-1">{{ achievement.issuer }} · {{ achievement.date_received|date:"d M Y" }}</p>
+                        <p class="text-muted small mb-0">{{ achievement.description }}</p>
+                    </div>
+
+                    <div class="mb-3 bg-light d-flex justify-content-center align-items-center certificate-preview-container teacher-achievement-preview">
+                        {% if achievement.certificate_file|is_image_file %}
+                            <div class="certificate-preview-frame">
+                                <img src="{{ achievement.certificate_file.url }}" alt="Превью сертификата" loading="lazy">
+                            </div>
+                        {% elif achievement.certificate_file|is_pdf_file %}
+                            <div class="certificate-preview-frame" data-pdf-preview-url="{{ achievement.certificate_file.url }}">
+                                <div class="certificate-preview-loader">
+                                    <div class="spinner-border text-danger" role="status">
+                                        <span class="visually-hidden">Загрузка...</span>
+                                    </div>
+                                    <span>Подготавливаем превью сертификата...</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <span class="text-muted">Предпросмотр для этого файла недоступен.</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center border-top pt-2">
+                        <a href="{{ achievement.certificate_file.url }}" class="btn btn-link text-decoration-none text-danger w-100" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-external-link-alt me-1"></i> Открыть оригинал файла
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 card card-linked shadow-sm">
+            <i class="fas fa-award fa-3x text-muted mb-3"></i>
+            <p class="text-muted mb-0">У этого преподавателя пока нет опубликованных достижений.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

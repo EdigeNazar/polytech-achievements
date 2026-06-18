@@ -1,0 +1,26 @@
+{% extends 'portfolio/base.html' %}
+
+{% block content %}
+<div class="page-shell page-shell-sm">
+    <div class="form-surface shadow-sm">
+        <div class="form-surface-header">
+            <span class="hero-kicker profile-kicker">Редактирование</span>
+            <h1 class="section-title mb-1">Обновить описание достижения</h1>
+            <p class="section-subtitle mb-0">Достижение: {{ achievement.title }}</p>
+        </div>
+        <div class="form-surface-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    {{ form.description.errors }}
+                    {{ form.description }}
+                </div>
+                <div class="form-actions-row">
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Сохранить изменения</button>
+                    <a href="{% url 'profile' %}" class="btn btn-light rounded-pill px-4">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

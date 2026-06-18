@@ -1,0 +1,61 @@
+{% extends 'portfolio/base.html' %}
+
+{% block content %}
+<div class="page-shell page-shell-md">
+    <div class="form-surface shadow-sm">
+        <div class="form-surface-header">
+            <span class="hero-kicker profile-kicker">Новое достижение</span>
+            <h1 class="section-title mb-1">Добавьте сертификат в портфолио</h1>
+            <p class="section-subtitle mb-0">Заполните карточку так, чтобы достижение выглядело убедительно в общей ленте и в вашем профиле.</p>
+        </div>
+        <div class="form-surface-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Название</label>
+                    {{ form.title.errors }}
+                    {{ form.title }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Организация или источник</label>
+                    {{ form.issuer.errors }}
+                    {{ form.issuer }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Дата получения</label>
+                        {{ form.date_received.errors }}
+                        {{ form.date_received }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Файл</label>
+                        {{ form.certificate_file.errors }}
+                        {{ form.certificate_file }}
+                        <div class="form-text">Поддерживаются PDF, JPG, JPEG, PNG и GIF до 5 МБ.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Описание</label>
+                    {{ form.description.errors }}
+                    {{ form.description }}
+                </div>
+
+                <div class="form-actions-row">
+                    <button type="submit" class="btn btn-danger btn-lg rounded-pill px-4">Сохранить</button>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

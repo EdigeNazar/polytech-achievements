@@ -1,0 +1,254 @@
+{% extends 'portfolio/base.html' %}
+{% load avatar_tags static %}
+
+{% block content %}
+<div class="home-feed-shell mt-4 mx-auto px-2 px-lg-0">
+    <section class="home-summary-band mb-4">
+        <div class="home-summary-copy">
+            <span class="home-summary-label">Цифровое портфолио колледжа</span>
+            <h1>Достижения преподавателей в одном месте</h1>
+            <p>Сертификаты, курсы и профессиональные результаты отображаются в понятной ленте, профилях и каталоге преподавателей.</p>
+        </div>
+        <div class="home-summary-stats">
+            <div class="home-stat-card">
+                <strong>{{ stats.total }}</strong>
+                <span>Достижений</span>
+            </div>
+            <div class="home-stat-card">
+                <strong>{{ stats.teachers }}</strong>
+                <span>Преподавателей</span>
+            </div>
+            <div class="home-stat-card">
+                <strong>{{ stats.pdf_count }}</strong>
+                <span>PDF</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-3 order-2 order-lg-1">
+                    {% if user.is_authenticated %}
+                        <div class="card card-linked profile-side-card shadow-sm mb-4">
+                            <div class="profile-side-cover"></div>
+                            <div class="card-body text-center pt-0">
+                                <div class="profile-side-avatar-wrap">
+                                    <div class="avatar-stack profile-side-avatar mx-auto">
+                                        <div class="avatar-stack-fallback text-white d-flex align-items-center justify-content-center" style="background-color: {{ user|profile_avatar_color }};">
+                                            {{ user.username|first|upper }}
+                                        </div>
+                                        {% if user.profile.avatar and user.profile.avatar.name %}
+                                            <img src="{{ user.profile.avatar.url }}" class="avatar-stack-image" alt="" onerror="this.remove();">
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <h6 class="fw-bold mb-1 mt-2">{{ user.first_name|default:user.username }}</h6>
+                                <p class="text-muted small mb-3">{{ user.profile.job_title|default:"Преподаватель колледжа" }}</p>
+                                <div class="side-divider"></div>
+                                <a href="{% url 'profile' %}" class="side-link-row">
+                                    <span>Мой профиль</span>
+                                    <strong>Открыть</strong>
+                                </a>
+                                <a href="{% url 'add_achievement' %}" class="side-link-row">
+                                    <span>Новое достижение</span>
+                                    <strong>Добавить</strong>
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="card card-linked side-info-card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-3">О платформе</h6>
+                            <p class="text-muted small mb-3">Каталог достижений преподавателей колледжа с цифровыми сертификатами и персональными профилями.</p>
+                            <a href="{% url 'about' %}" class="btn btn-outline-danger btn-sm rounded-pill w-100">Подробнее о проекте</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7 order-1 order-lg-2">
+                    <div class="card card-linked composer-card shadow-sm mb-4">
+                        <div class="card-body">
+                            <form method="GET" action="{% url 'home' %}">
+                                <div class="feed-search-row">
+                                    <i class="fas fa-search text-muted"></i>
+                                    <input type="text" name="search" class="form-control border-0 shadow-none"
+                                           placeholder="Поиск по сертификатам и достижениям"
+                                           value="{{ query|default:'' }}">
+                                    <button type="submit" class="btn btn-danger rounded-pill px-4">Найти</button>
+                                </div>
+                                <input type="hidden" name="file_type" value="{{ selected_file_type }}">
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="feed-header-row mb-3">
+                        <div>
+                            <div class="section-title">Лента достижений</div>
+                            <div class="section-subtitle">Последние опубликованные сертификаты и профессиональные успехи.</div>
+                        </div>
+                    </div>
+
+                    {% if achievements %}
+                        <div class="d-flex flex-column gap-3 mb-5">
+                            {% for achievement in achievements %}
+                                <article class="card card-linked achievement-card feed-card w-100 shadow-sm">
+                                    <div class="feed-post-header" style="display: flex; align-items: center; gap: 0; padding: 16px 18px 14px 26px;">
+                                        <div class="achievement-owner-avatar-shell me-3"
+                                             style="width: 52px; height: 52px; min-width: 52px; flex: 0 0 52px; position: relative; overflow: hidden; border-radius: 50%;">
+                                            <div class="text-white d-flex align-items-center justify-content-center achievement-owner-avatar-fallback"
+                                                 style="background-color: {{ achievement.owner|profile_avatar_color }}; width: 52px; height: 52px; border-radius: 50%; position: absolute; inset: 0; z-index: 1; font-size: 1.1rem;">
+                                                {{ achievement.owner.username|first|upper }}
+                                            </div>
+                                            {% if achievement.owner.profile.avatar and achievement.owner.profile.avatar.name %}
+                                                <img src="{{ achievement.owner.profile.avatar.url }}" class="achievement-owner-avatar-img" alt="Аватар"
+                                                     style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: block; position: relative; z-index: 2;"
+                                                     onerror="this.remove();">
+                                            {% endif %}
+                                        </div>
+                                        <div class="min-w-0 flex-grow-1" style="display: flex; flex-direction: column; justify-content: center; min-width: 0;">
+                                            <a href="{% url 'teacher_detail' achievement.owner.id %}" class="text-decoration-none text-dark achievement-author-link">
+                                                <h6 class="mb-0 fw-bold achievement-author-name" style="font-size: 1rem; line-height: 1.2; margin: 0;">
+                                                    {{ achievement.owner.first_name }} {{ achievement.owner.last_name }}
+                                                    {% if not achievement.owner.first_name %}@{{ achievement.owner.username }}{% endif %}
+                                                </h6>
+                                            </a>
+                                            <p class="achievement-meta mb-0">
+                                                {{ achievement.issuer }} · {{ achievement.date_received|date:"d M Y" }}
+                                            </p>
+                                        </div>
+                                        <a href="{% url 'achievement_detail' achievement.id %}" class="feed-open-link">
+                                            <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                    </div>
+
+                                    <div class="certificate-preview-container feed-preview-shell" style="display: flex; align-items: center; justify-content: center;">
+                                        {% if achievement.certificate_file|is_image_file %}
+                                            <div class="certificate-preview-frame" style="display: flex; align-items: center; justify-content: center; width: 100%; text-align: center;">
+                                                <img src="{{ achievement.certificate_file.url }}" alt="Превью сертификата" loading="lazy"
+                                                     style="display: block; margin: 0 auto; max-width: 100%; width: auto; height: auto;">
+                                            </div>
+                                        {% elif achievement.certificate_file|is_pdf_file %}
+                                            <div class="certificate-preview-frame" data-pdf-preview-url="{{ achievement.certificate_file.url }}"
+                                                 style="display: flex; align-items: center; justify-content: center; width: 100%; text-align: center;">
+                                                <div class="certificate-preview-loader">
+                                                    <div class="spinner-border text-danger" role="status">
+                                                        <span class="visually-hidden">Загрузка...</span>
+                                                    </div>
+                                                    <span>Подготавливаем превью сертификата...</span>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">Предпросмотр для этого файла недоступен.</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="feed-post-body">
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                            <a href="{{ achievement.certificate_file.url }}" class="feed-file-link" target="_blank" rel="noopener noreferrer">
+                                                <i class="fas fa-external-link-alt me-1"></i> Открыть оригинал файла
+                                            </a>
+                                        </div>
+                                        <h5 class="fw-bold mb-2 achievement-title">
+                                            <a href="{% url 'achievement_detail' achievement.id %}" class="achievement-title-link">{{ achievement.title }}</a>
+                                        </h5>
+                                        <div class="achievement-issuer-pill mb-2">
+                                            <i class="fas fa-building-columns"></i>
+                                            <span>{{ achievement.issuer }}</span>
+                                        </div>
+                                        <p class="text-muted small mb-0 feed-description">{{ achievement.description }}</p>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+
+                        {% if page_obj.paginator.num_pages > 1 %}
+                            <nav aria-label="Навигация по достижениям" class="mb-5">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                                        {% if page_obj.has_previous %}
+                                            <a class="page-link text-danger" href="?{% if query %}search={{ query|urlencode }}&{% endif %}{% if selected_file_type %}file_type={{ selected_file_type|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>
+                                        {% else %}
+                                            <span class="page-link text-muted">Назад</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                                    </li>
+                                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                                        {% if page_obj.has_next %}
+                                            <a class="page-link text-danger" href="?{% if query %}search={{ query|urlencode }}&{% endif %}{% if selected_file_type %}file_type={{ selected_file_type|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд</a>
+                                        {% else %}
+                                            <span class="page-link text-muted">Вперёд</span>
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5 card card-linked shadow-sm">
+                            {% if query %}
+                                <i class="fas fa-search-minus fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">Ничего не нашли по запросу "{{ query }}"</h5>
+                                <p class="text-muted small">Попробуйте поискать что-то другое, например "CCNA"</p>
+                                <a href="{% url 'home' %}" class="btn btn-link text-danger">Сбросить поиск</a>
+                            {% else %}
+                                <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Лента достижений пока пуста.</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-2 order-3 order-lg-3">
+                    <div class="card card-linked filter-side-card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-1">Фильтры</h6>
+                            <p class="text-muted small mb-3">Отфильтруйте ленту по поиску и типу файла.</p>
+                            <form method="GET" action="{% url 'home' %}" class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label small text-muted fw-bold">Поиск</label>
+                                    <input type="text" name="search" class="form-control" value="{{ query }}" placeholder="Название, описание...">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small text-muted fw-bold">Тип файла</label>
+                                    <select name="file_type" class="form-select">
+                                        <option value="">Все</option>
+                                        <option value="pdf" {% if selected_file_type == 'pdf' %}selected{% endif %}>PDF</option>
+                                        <option value="image" {% if selected_file_type == 'image' %}selected{% endif %}>Изображение</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 d-grid gap-2">
+                                    <button type="submit" class="btn btn-danger rounded-pill">Применить</button>
+                                    <a href="{% url 'home' %}" class="btn btn-light rounded-pill">Сбросить</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card card-linked side-info-card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-3">Быстрые ссылки</h6>
+                            <a href="{% url 'teachers' %}" class="side-link-row">
+                                <span>Каталог преподавателей</span>
+                                <strong>Открыть</strong>
+                            </a>
+                            <a href="{% url 'about' %}" class="side-link-row">
+                                <span>О проекте</span>
+                                <strong>Info</strong>
+                            </a>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'profile' %}" class="side-link-row">
+                                    <span>Мой кабинет</span>
+                                    <strong>Профиль</strong>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

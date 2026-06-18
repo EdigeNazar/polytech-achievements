@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.env
+db.sqlite3
+media/
+staticfiles/
+static/admin/
+.DS_Store
+*.zip
+.codex

@@ -1,0 +1,9 @@
+asgiref==3.11.1
+Django==6.0.2
+django-auth-ldap>=5.0
+gunicorn==25.0.1
+packaging==26.0
+pillow==12.1.0
+psycopg2==2.9.11
+python-ldap>=3.4
+sqlparse==0.5.5

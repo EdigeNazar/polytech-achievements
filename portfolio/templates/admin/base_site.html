@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+
+{% block title %}POLYTECH achievements | {{ title }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  #header {
+    background: linear-gradient(135deg, #7f1d1d, #b71c1c 60%, #d32f2f);
+    color: #fff;
+  }
+
+  #branding h1,
+  #branding h1 a:link,
+  #branding h1 a:visited {
+    color: #fff;
+    font-weight: 800;
+  }
+
+  #branding .admin-subtitle {
+    margin: 6px 0 0;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .admin-home-link {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="branding">
+  <h1 id="site-name"><a href="{% url 'admin:index' %}">POLYTECH achievements</a></h1>
+  <div class="admin-subtitle">Панель управления дипломным проектом</div>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<a href="{% url 'home' %}" class="admin-home-link">Открыть сайт</a>
+{% endblock %}

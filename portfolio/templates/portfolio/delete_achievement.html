@@ -1,0 +1,20 @@
+{% extends 'portfolio/base.html' %}
+
+{% block content %}
+<div class="page-shell page-shell-sm">
+    <div class="danger-surface shadow-sm">
+        <div class="danger-surface-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1 class="section-title mb-2">Удалить достижение?</h1>
+        <p class="text-muted mb-0">
+            Вы уверены, что хотите удалить «{{ achievement.title }}»? Это действие нельзя отменить.
+        </p>
+        <form method="post" class="danger-surface-actions">
+            {% csrf_token %}
+            <a href="{% url 'profile' %}" class="btn btn-light rounded-pill px-4">Отмена</a>
+            <button type="submit" class="btn btn-danger rounded-pill px-4">Да, удалить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

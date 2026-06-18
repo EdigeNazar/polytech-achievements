@@ -1,0 +1,75 @@
+POLYTECH Achievements - краткая инструкция развертывания
+
+1. Установить системные пакеты на Ubuntu Server:
+
+sudo apt update
+sudo apt install python3-pip python3-venv python3-dev libpq-dev postgresql postgresql-contrib nginx git libldap2-dev libsasl2-dev -y
+
+2. Скопировать проект на сервер и перейти в каталог проекта:
+
+cd /opt
+sudo git clone <URL_РЕПОЗИТОРИЯ> achievements_platform
+cd achievements_platform
+
+3. Создать виртуальное окружение и установить зависимости:
+
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+4. Создать PostgreSQL базу и пользователя:
+
+sudo -u postgres psql
+CREATE DATABASE teacher_achievements;
+CREATE USER myprojectuser WITH PASSWORD 'change-me';
+GRANT ALL PRIVILEGES ON DATABASE teacher_achievements TO myprojectuser;
+\q
+
+5. Создать файл .env на основе .env.example и заменить:
+
+- DJANGO_SECRET_KEY
+- DJANGO_ALLOWED_HOSTS
+- DB_PASSWORD
+- LDAP-параметры под реальный домен колледжа
+
+6. Применить миграции и собрать статику:
+
+python manage.py migrate
+python manage.py collectstatic
+
+7. Настроить Gunicorn как systemd-сервис.
+Пример LDAP-переменных можно передать через drop-in:
+
+/etc/systemd/system/gunicorn.service.d/ldap.conf
+
+[Service]
+Environment="LDAP_AUTH_ENABLED=true"
+Environment="AUTH_LDAP_SERVER_URI=ldap://10.0.0.2:389"
+Environment="AUTH_LDAP_BIND_DN=CN=svc_ach_ldap,OU=Service Accounts,DC=aspc,DC=local"
+Environment="AUTH_LDAP_BIND_PASSWORD=change-me"
+Environment="AUTH_LDAP_USER_SEARCH_BASE_DN=OU=Teachers,DC=aspc,DC=local"
+Environment="AUTH_LDAP_USER_SEARCH_FILTER=(sAMAccountName=%(user)s)"
+Environment="AUTH_LDAP_GROUP_SEARCH_BASE_DN=OU=Groups,DC=aspc,DC=local"
+Environment="AUTH_LDAP_REQUIRE_GROUP_DN=CN=Staff,OU=Groups,DC=aspc,DC=local"
+
+После изменения systemd:
+
+sudo systemctl daemon-reload
+sudo systemctl restart gunicorn
+sudo systemctl status gunicorn
+
+8. Настроить Nginx reverse proxy на Gunicorn 127.0.0.1:8000.
+
+9. Для промышленной эксплуатации желательно:
+
+- включить HTTPS;
+- заменить LDAP 389 на LDAPS 636;
+- использовать реальные доменные OU и группу доступа колледжа;
+- не хранить реальные пароли в Git.
+
+10. Первый вход преподавателя:
+
+- преподаватель входит доменным логином;
+- если он состоит в группе Staff, Django создает локального пользователя;
+- новый пользователь получает is_active=False;
+- администратор подтверждает доступ в /admin/, включив is_active.

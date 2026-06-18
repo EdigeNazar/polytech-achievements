@@ -1,0 +1,201 @@
+{% extends 'portfolio/base.html' %}
+{% load avatar_tags %}
+
+{% block content %}
+<div class="page-shell page-shell-lg">
+    <section class="hero-panel shadow-sm mb-4 about-hero-panel">
+        <span class="hero-kicker">Дипломный проект</span>
+        <h1 class="hero-title">Платформа достижений преподавателей</h1>
+        <p class="hero-text">
+            Веб-приложение объединяет профили преподавателей, цифровые сертификаты и историю профессионального роста
+            в одной системе, удобной для публикации, просмотра и презентации.
+        </p>
+        <div class="about-stats-grid">
+            <div class="stats-card">
+                <strong>{{ stats.teachers }}</strong>
+                <span>Преподавателей</span>
+            </div>
+            <div class="stats-card">
+                <strong>{{ stats.achievements }}</strong>
+                <span>Достижений</span>
+            </div>
+            <div class="stats-card">
+                <strong>{{ recent_achievements|length }}</strong>
+                <span>Свежих публикаций</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="about-brief-grid">
+        <section class="card card-linked about-brief-card shadow-sm">
+            <span class="about-brief-label">Актуальность</span>
+            <h2 class="section-title">Почему проект важен</h2>
+            <p class="mb-0 text-muted">
+                Достижения преподавателей часто хранятся разрозненно: в папках, мессенджерах и личных архивах.
+                Платформа собирает их в единой цифровой витрине колледжа.
+            </p>
+        </section>
+        <section class="card card-linked about-brief-card shadow-sm">
+            <span class="about-brief-label">Цель</span>
+            <h2 class="section-title">Что решает сайт</h2>
+            <p class="mb-0 text-muted">
+                Упростить публикацию сертификатов, сделать портфолио преподавателя наглядным и ускорить поиск
+                профессиональных достижений по колледжу.
+            </p>
+        </section>
+        <section class="card card-linked about-brief-card shadow-sm">
+            <span class="about-brief-label">Результат</span>
+            <h2 class="section-title">Что уже реализовано</h2>
+            <p class="mb-0 text-muted">
+                Каталог преподавателей, личные кабинеты, лента достижений, превью PDF и изображений, поиск,
+                фильтры, администрирование и безопасная загрузка файлов.
+            </p>
+        </section>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="card card-linked shadow-sm border-0 about-section-card mb-4">
+                <h3 class="section-title mb-2">Ключевые возможности платформы</h3>
+                <p class="section-subtitle mb-4">Функциональность сайта собрана вокруг реального сценария работы преподавателя и администрации.</p>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-award text-danger"></i>
+                        <div>
+                            <div class="fw-bold">Публикация достижений</div>
+                            <div class="text-muted small">Преподаватель добавляет сертификат, дату получения и описание профессионального результата.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-user-group text-danger"></i>
+                        <div>
+                            <div class="fw-bold">Каталог преподавателей</div>
+                            <div class="text-muted small">У каждого преподавателя есть отдельная страница профиля и цифровое портфолио.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-file-pdf text-danger"></i>
+                        <div>
+                            <div class="fw-bold">Красивое превью файлов</div>
+                            <div class="text-muted small">Изображения и PDF-сертификаты отображаются прямо в карточках без неудобного встроенного плеера.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-heart text-danger"></i>
+                        <div>
+                            <div class="fw-bold">Надёжность и безопасность</div>
+                            <div class="text-muted small">Ограничена загрузка файлов по типу и размеру, а ненужные файлы автоматически очищаются.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-linked shadow-sm border-0 about-section-card">
+                <h3 class="section-title mb-2">Сценарий работы системы</h3>
+                <p class="section-subtitle mb-4">Так выглядит путь преподавателя внутри платформы.</p>
+                <div class="about-flow-list">
+                    <div class="about-flow-item">
+                        <span class="about-flow-step">1</span>
+                        <div>
+                            <div class="fw-bold">Регистрация и вход</div>
+                            <div class="text-muted small">Пользователь создаёт аккаунт и получает доступ к личному кабинету.</div>
+                        </div>
+                    </div>
+                    <div class="about-flow-item">
+                        <span class="about-flow-step">2</span>
+                        <div>
+                            <div class="fw-bold">Оформление профиля</div>
+                            <div class="text-muted small">Заполняются должность, аватар и краткая информация о преподавателе.</div>
+                        </div>
+                    </div>
+                    <div class="about-flow-item">
+                        <span class="about-flow-step">3</span>
+                        <div>
+                            <div class="fw-bold">Загрузка достижений</div>
+                            <div class="text-muted small">Система принимает сертификаты в популярных форматах и показывает их в ленте.</div>
+                        </div>
+                    </div>
+                    <div class="about-flow-item">
+                        <span class="about-flow-step">4</span>
+                        <div>
+                            <div class="fw-bold">Поиск и презентация</div>
+                            <div class="text-muted small">Администрация, коллеги и комиссия быстро находят нужное достижение и профиль преподавателя.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="card card-linked shadow-sm border-0 about-section-card mb-4">
+                <h3 class="section-title mb-3">Технологический стек</h3>
+                <div class="about-stack-list">
+                    <div class="about-stack-item">
+                        <span>Backend</span>
+                        <strong>Django</strong>
+                    </div>
+                    <div class="about-stack-item">
+                        <span>База данных</span>
+                        <strong>PostgreSQL</strong>
+                    </div>
+                    <div class="about-stack-item">
+                        <span>Frontend</span>
+                        <strong>HTML, CSS, Bootstrap, JavaScript</strong>
+                    </div>
+                    <div class="about-stack-item">
+                        <span>Назначение</span>
+                        <strong>Цифровое портфолио преподавателей</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-linked shadow-sm border-0 about-section-card mb-4">
+                <h3 class="section-title mb-3">Практическая ценность</h3>
+                <ul class="about-value-list">
+                    <li>Упрощает подготовку к аттестации и внутренней отчётности.</li>
+                    <li>Показывает достижения преподавателей в едином визуальном формате.</li>
+                    <li>Повышает прозрачность и доступность профессионального портфолио.</li>
+                    <li>Создаёт цифровой архив сертификатов без разрозненных папок.</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    {% if recent_achievements %}
+        <section class="card card-linked shadow-sm border-0 about-section-card mt-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h3 class="section-title mb-1">Последние достижения на платформе</h3>
+                    <p class="section-subtitle mb-0">Живой пример того, как публикации выглядят в системе.</p>
+                </div>
+                <a href="{% url 'home' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Перейти в ленту</a>
+            </div>
+            <div class="about-recent-grid">
+                {% for achievement in recent_achievements %}
+                    <a href="{% url 'achievement_detail' achievement.id %}" class="about-recent-card text-decoration-none text-dark">
+                        <div class="about-recent-meta">
+                            <span class="text-muted small">{{ achievement.date_received|date:"d M Y" }}</span>
+                        </div>
+                        <h4 class="about-recent-title">{{ achievement.title }}</h4>
+                        <p class="about-recent-text">{{ achievement.description|truncatechars:120 }}</p>
+                        <div class="about-recent-owner">
+                            <div class="avatar-stack about-recent-avatar">
+                                <div class="avatar-stack-fallback about-recent-avatar-fallback" style="background-color: {{ achievement.owner|profile_avatar_color }};">
+                                    {{ achievement.owner.username|first|upper }}
+                                </div>
+                                {% if achievement.owner.profile.avatar and achievement.owner.profile.avatar.name %}
+                                    <img src="{{ achievement.owner.profile.avatar.url }}" alt="" class="avatar-stack-image" onerror="this.remove();">
+                                {% endif %}
+                            </div>
+                            <span>
+                                {{ achievement.owner.first_name }} {{ achievement.owner.last_name }}
+                                {% if not achievement.owner.first_name %}@{{ achievement.owner.username }}{% endif %}
+                            </span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

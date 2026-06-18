@@ -1,0 +1,62 @@
+{% extends 'portfolio/base.html' %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="auth-card auth-card-signup">
+        <div class="auth-showcase">
+            <span class="auth-badge">Доступ</span>
+            <h1 class="auth-title">Профиль создаётся из доменной учётной записи</h1>
+            <p class="auth-text">
+                Платформа принимает пользователей из Active Directory. После первого входа администратор подтверждает доступ в панели управления.
+            </p>
+            <div class="auth-feature-list">
+                <div class="auth-feature-item">
+                    <i class="fas fa-network-wired"></i>
+                    <span>Вход через доменный логин и пароль</span>
+                </div>
+                <div class="auth-feature-item">
+                    <i class="fas fa-users-gear"></i>
+                    <span>Допуск только для группы Staff</span>
+                </div>
+                <div class="auth-feature-item">
+                    <i class="fas fa-user-check"></i>
+                    <span>Финальное подтверждение администратором</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="auth-form-head">
+                <div class="auth-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div>
+                    <h2 class="auth-form-title">Как получить доступ</h2>
+                    <p class="auth-form-subtitle">Проверьте, что ваша доменная учётная запись добавлена в группу Staff.</p>
+                </div>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+
+                <div class="alert alert-info py-2">
+                    Войдите доменным логином на странице входа. Если профиль создаётся впервые, он появится в списке пользователей как неактивный.
+                </div>
+
+                <div class="alert alert-warning py-2">
+                    До подтверждения администратором вход будет заблокирован.
+                </div>
+
+                <button type="submit" class="btn btn-danger auth-submit-btn">
+                    Перейти ко входу
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Уже есть аккаунт?
+                <a href="{% url 'login' %}">Войти</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

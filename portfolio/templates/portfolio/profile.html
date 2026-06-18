@@ -1,0 +1,204 @@
+{% extends 'portfolio/base.html' %}
+{% load avatar_tags %}
+
+{% block content %}
+<div class="page-shell page-shell-xl">
+    <div class="row g-4 align-items-start">
+        <div class="col-xl-4">
+            <section class="card card-linked profile-hero-card shadow-sm">
+                <div class="profile-cover"></div>
+                <div class="profile-hero-body">
+                    <div class="profile-avatar-shell">
+                        <div class="profile-avatar-fallback" style="background-color: {{ user|profile_avatar_color }};">
+                            {{ user.username|first|upper }}
+                        </div>
+                        {% if user.profile.avatar and user.profile.avatar.name %}
+                            <img src="{{ user.profile.avatar.url }}" class="profile-avatar-image" alt="" onerror="this.remove();">
+                        {% endif %}
+                    </div>
+
+                    <span class="profile-status-pill">Личный кабинет преподавателя</span>
+
+                    <div class="profile-identity-block">
+                        <h1 class="profile-name">
+                            {{ user.first_name }} {{ user.last_name }}
+                            {% if not user.first_name %}@{{ user.username }}{% endif %}
+                        </h1>
+                        <p class="profile-role">{{ user.profile.job_title|default:"Преподаватель колледжа" }}</p>
+                        <div class="profile-username">@{{ user.username }}</div>
+                        {% if user.email %}
+                            <a href="mailto:{{ user.email }}" class="profile-email">{{ user.email }}</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="stats-card">
+                            <strong>{{ stats.total }}</strong>
+                            <span>Всего достижений</span>
+                        </div>
+                        <div class="stats-card">
+                            <strong>{{ stats.pdf_count }}</strong>
+                            <span>PDF-документов</span>
+                        </div>
+                        <div class="stats-card">
+                            <strong>{{ stats.image_count }}</strong>
+                            <span>Изображений</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-about-panel">
+                        <div class="section-title mb-2">О преподавателе</div>
+                        <p class="profile-about-text">
+                            {{ user.profile.bio|default:"Заполните блок «О себе», чтобы страница выглядела завершённой и убедительной на защите диплома." }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-linked profile-form-card shadow-sm">
+                <div class="profile-panel-head">
+                    <div>
+                        <span class="hero-kicker profile-kicker profile-kicker-light">Настройка профиля</span>
+                        <h2 class="section-title mb-1">Обновите вашу визитку</h2>
+                        <p class="section-subtitle mb-0">Аватар, должность и краткое описание сразу отобразятся в каталоге преподавателей.</p>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="profile-edit-form">
+                    {% csrf_token %}
+                    <div class="profile-form-group">
+                        <label class="form-label fw-bold" for="{{ form.avatar.id_for_label }}">Аватар</label>
+                        {{ form.avatar.errors }}
+                        {{ form.avatar }}
+                        <div class="form-text">Лучше всего подойдёт квадратное фото в формате JPG, PNG, GIF или WEBP до 3 МБ.</div>
+                    </div>
+                    <div class="profile-form-group">
+                        <label class="form-label fw-bold">Цвет буквенной аватарки</label>
+                        {{ form.avatar_color.errors }}
+                        <div class="avatar-color-grid">
+                            {% for value, label in form.avatar_color.field.choices %}
+                                <label class="avatar-color-option" title="{{ label }}">
+                                    <input type="radio" name="{{ form.avatar_color.html_name }}" value="{{ value }}" {% if form.avatar_color.value == value %}checked{% endif %}>
+                                    <span class="avatar-color-swatch" style="background-color: {{ value }};"></span>
+                                    <span class="avatar-color-label">{{ label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text">Этот цвет виден в каталоге и ленте, если фото профиля не загружено.</div>
+                    </div>
+                    <div class="profile-form-group">
+                        <label class="form-label fw-bold" for="{{ form.job_title.id_for_label }}">Должность</label>
+                        {{ form.job_title.errors }}
+                        {{ form.job_title }}
+                    </div>
+                    <div class="profile-form-group">
+                        <label class="form-label fw-bold" for="{{ form.bio.id_for_label }}">О себе</label>
+                        {{ form.bio.errors }}
+                        {{ form.bio }}
+                        <div class="form-text">Коротко опишите специализацию, интересы и сильные стороны.</div>
+                    </div>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 profile-save-btn">
+                        Сохранить изменения
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <div class="col-xl-8">
+            <section class="card card-linked profile-achievements-shell shadow-sm">
+                <div class="profile-panel-head profile-panel-head-inline">
+                    <div>
+                        <span class="hero-kicker profile-kicker profile-kicker-light">Портфолио</span>
+                        <h2 class="section-title mb-1">Мои достижения</h2>
+                        <p class="section-subtitle mb-0">Публикации, которые уже видят коллеги, администрация и комиссия на защите.</p>
+                    </div>
+                    <a href="{% url 'add_achievement' %}" class="btn btn-danger rounded-pill px-4 profile-add-btn">
+                        + Добавить
+                    </a>
+                </div>
+
+                {% if achievements %}
+                    <div class="profile-achievement-list">
+                        {% for achievement in achievements %}
+                            <article class="profile-achievement-item">
+                                <div class="profile-achievement-top">
+                                    <div>
+                                        <h3 class="profile-achievement-title">
+                                            <a href="{% url 'achievement_detail' achievement.id %}" class="achievement-title-link">
+                                                {{ achievement.title }}
+                                            </a>
+                                        </h3>
+                                        <div class="achievement-meta">Получено: {{ achievement.date_received|date:"d M Y" }}</div>
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-pill border profile-menu-btn" type="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-h me-1"></i> Управление
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'achievement_detail' achievement.id %}">
+                                                    <i class="fas fa-eye me-2 text-danger"></i>Открыть страницу
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'edit_achievement' achievement.id %}">
+                                                    <i class="fas fa-pen me-2 text-primary"></i>Изменить описание
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" href="{% url 'delete_achievement' achievement.id %}">
+                                                    <i class="fas fa-trash-alt me-2"></i>Удалить
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <p class="profile-achievement-description">
+                                    {{ achievement.description|default:"Описание пока не добавлено." }}
+                                </p>
+
+                                <div class="profile-achievement-preview">
+                                    {% if achievement.certificate_file|is_image_file %}
+                                        <div class="certificate-preview-frame">
+                                            <img src="{{ achievement.certificate_file.url }}" alt="Превью сертификата" loading="lazy">
+                                        </div>
+                                    {% elif achievement.certificate_file|is_pdf_file %}
+                                        <div class="certificate-preview-frame" data-pdf-preview-url="{{ achievement.certificate_file.url }}">
+                                            <div class="certificate-preview-loader">
+                                                <div class="spinner-border text-danger" role="status">
+                                                    <span class="visually-hidden">Загрузка...</span>
+                                                </div>
+                                                <span>Подготавливаем превью сертификата...</span>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">Предпросмотр для этого файла недоступен.</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="profile-achievement-actions">
+                                    <a href="{{ achievement.certificate_file.url }}" class="feed-file-link" target="_blank" rel="noopener noreferrer">
+                                        <i class="fas fa-external-link-alt me-1"></i> Открыть оригинал файла
+                                    </a>
+                                    <a href="{% url 'achievement_detail' achievement.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                        Подробнее
+                                    </a>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="profile-empty-state">
+                        <i class="fas fa-award fa-3x text-muted mb-3"></i>
+                        <h3 class="h5 mb-2">Портфолио пока пустое</h3>
+                        <p class="text-muted mb-3">Добавьте первое достижение, чтобы профиль выглядел завершённым и убедительным.</p>
+                        <a href="{% url 'add_achievement' %}" class="btn btn-danger rounded-pill px-4">Добавить достижение</a>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
